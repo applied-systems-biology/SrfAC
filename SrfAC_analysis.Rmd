@@ -110,70 +110,70 @@ if a different value makes more sense.
 
 ```{r normalize activity, echo=FALSE}
   # Setting up data and plotting
-  positions = unique(activity_cleaned$Position)
-  cols = c("Position", "WT", "Entropy", "WT_G", "WT_A", "WT_S", "WT_T",  "WT_V",  "WT_C",  "WT_L",  "WT_I", "WT_M", "WT_F", "WT_Y", "WT_W", "WT_R", "WT_E", "WT_D", "WT_Q", "WT_K", "WT_P", "WT_N", "WT_H", "max_JS", "BLOSUM", "Full_pos") 
-  output_df = setNames(data.frame(matrix(ncol = 26, nrow = 1)), cols)
+  positions <- unique(activity_cleaned$Position)
+  cols <- c("Position", "WT", "Entropy", "WT_G", "WT_A", "WT_S", "WT_T",  "WT_V",  "WT_C",  "WT_L",  "WT_I", "WT_M", "WT_F", "WT_Y", "WT_W", "WT_R", "WT_E", "WT_D", "WT_Q", "WT_K", "WT_P", "WT_N", "WT_H", "max_JS", "mean_JS_top_three","BLOSUM", "Full_pos", "Residue 1", "Residue 2", "Residue 3") 
+  output_df <- setNames(data.frame(matrix(ncol = 30, nrow = 1)), cols)
   HA_colors <- c("#f57268", "#00bd7d", "#a1a300ff", 
                "#0047bbff", "#a8b6c0ff", "#ee1187ff", 
                "#ff8ccdff", "#797ecbff", "#00bce2ff",
                "#1a1a1aff", "#8dd3c7ff", "#c059cbff")
-  HA<-c("AlaHA","CysHA", "IleHA",
-      "LeuHA","DPheHA", "LPheHA", 
-      "DValHA", "LValHA","MetHA",
-      "ThrHA","TrpHA", "TyrHA")
-  CB = c("WT","Residue", "BLOSUM", "JSD", "Position")
-  BLOSUM_DF = setNames(data.frame(matrix(ncol = 5, nrow = 1)), CB)
+  HA <-c("AlaHA","CysHA", "IleHA",
+         "LeuHA","DPheHA", "LPheHA", 
+         "DValHA", "LValHA","MetHA",
+         "ThrHA","TrpHA", "TyrHA")
+  CB <- c("WT","Residue", "BLOSUM", "JSD", "Position")
+  BLOSUM_DF <- setNames(data.frame(matrix(ncol = 5, nrow = 1)), CB)
 
-  combined_act_pos_norm = NULL
-  combined_act_pos_norm_per_enzyme = NULL
+  combined_act_pos_norm <- NULL
+  combined_act_pos_norm_per_enzyme <- NULL
   for (pos in positions){
-    act_pos = subset(activity_cleaned, Position==pos)
+    act_pos <- subset(activity_cleaned, Position==pos)
     
-    WT = unique(act_pos$WT)
-    out = c(pos, WT)
-    act_pos_norm = NULL
+    WT <- unique(act_pos$WT)
+    out <- c(pos, WT)
+    act_pos_norm <- NULL
     for (s in unique(act_pos$Source)){
-      act_pos_s = subset(act_pos, Source==s)
+      act_pos_s <- subset(act_pos, Source==s)
       if (s == "MIS1" | s == "MIS2" | s == "APPEND"){
-        act_pos_WT = subset(activity, Source==s)
-        act_pos_WT = subset(act_pos_WT, Residue=="WT")
-        norm = mean(rowSums(act_pos_WT[,substrates]))
+        act_pos_WT <- subset(activity, Source==s)
+        act_pos_WT <- subset(act_pos_WT, Residue=="WT")
+        norm <- mean(rowSums(act_pos_WT[,substrates]))
       }
       else {
-        act_pos_WT = subset(act_pos_s, Residue==WT)
-        norm = mean(rowSums(act_pos_WT[,substrates]))
+        act_pos_WT <- subset(act_pos_s, Residue==WT)
+        norm <- mean(rowSums(act_pos_WT[,substrates]))
       }
 
       if (is.null(act_pos_norm)){
-        act_pos_norm = act_pos_s[,substrates]/norm
-        act_pos_norm['Residue'] = act_pos_s$Residue
+        act_pos_norm <- act_pos_s[,substrates]/norm
+        act_pos_norm['Residue'] <- act_pos_s$Residue
       }
       else{
-        act_pos_norm_tmp = act_pos_s[,substrates]/norm
-        act_pos_norm_tmp['Residue'] = act_pos_s$Residue
-        act_pos_norm = rbind(act_pos_norm, act_pos_norm_tmp)
+        act_pos_norm_tmp <- act_pos_s[,substrates]/norm
+        act_pos_norm_tmp['Residue'] <- act_pos_s$Residue
+        act_pos_norm <- rbind(act_pos_norm, act_pos_norm_tmp)
       }
     }
-    act_pos_norm = aggregate(act_pos_norm[, 1:12], list(act_pos_norm$Residue), mean)
+    act_pos_norm <- aggregate(act_pos_norm[, 1:12], list(act_pos_norm$Residue), mean)
     names(act_pos_norm)[names(act_pos_norm) == "Group.1"] <- "Residue"
-    act_pos_norm_long = melt(act_pos_norm)
-    act_pos_norm["Total_activity"] = rowSums(act_pos_norm[,substrates])
-    act_pos_norm["Position"] = pos
-    act_pos_norm["WT"] = WT
+    act_pos_norm_long <- melt(act_pos_norm)
+    act_pos_norm["Total_activity"] <- rowSums(act_pos_norm[,substrates])
+    act_pos_norm["Position"] <- pos
+    act_pos_norm["WT"] <- WT
     if (is.null(combined_act_pos_norm)){
-      combined_act_pos_norm = act_pos_norm
+      combined_act_pos_norm <- act_pos_norm
     }
     else{
-      combined_act_pos_norm = rbind(combined_act_pos_norm, act_pos_norm)
+      combined_act_pos_norm <- rbind(combined_act_pos_norm, act_pos_norm)
     }
-    ent = entropy(act_pos_norm$Total_activity)
-    out = c(out, ent)
-    title = paste(WT,pos, sep="")
-    title = paste(title, ", Entropy=", sep="")
-    title = paste(title, toString(ent), sep="")
+    ent <- entropy(act_pos_norm$Total_activity)
+    out <- c(out, ent)
+    title <- paste(WT,pos, sep="")
+    title <- paste(title, ", Entropy=", sep="")
+    title <- paste(title, toString(ent), sep="")
     act_pos_norm_long$variable <- factor(act_pos_norm_long$variable, levels = HA)
-    plot_tit = paste("./Plots/relative_activity_", pos,sep="")
-    plot_tit = paste(plot_tit, ".svg",sep="")
+    plot_tit <- paste("./Plots/relative_activity_", pos,sep="")
+    plot_tit <- paste(plot_tit, ".svg",sep="")
     ggp <- ggplot(act_pos_norm_long, aes(x=Residue, y=value, fill = variable))+geom_col() + scale_x_discrete(limits = residues_of_interest) + ggtitle(title) + theme_bw() + labs(x="Residue", y = "Relative activity") +
   scale_fill_manual(values=HA_colors) +
   theme(panel.grid.major = element_blank(), 
@@ -189,7 +189,7 @@ if a different value makes more sense.
   ggsave(file=plot_tit, plot=ggp, width=5, height=3)
     print(ggp)
     
-    act_pos_norm_per_enzyme = subset(act_pos_norm, select=-Total_activity)
+    act_pos_norm_per_enzyme <- subset(act_pos_norm, select=-Total_activity)
   
     names(act_pos_norm_per_enzyme)[names(act_pos_norm_per_enzyme) == "Group.1"] <- "Residue"
     for (res in unique(act_pos_norm_per_enzyme$Residue)){
@@ -197,48 +197,58 @@ if a different value makes more sense.
     }
     
     
-    act_pos_norm_per_enzyme_long = melt(act_pos_norm_per_enzyme)
-    act_pos_norm_per_enzyme["Total_activity unnormalized"] = rowSums(act_pos_norm[,substrates])
-    act_pos_norm_per_enzyme["Position"] = pos
-    act_pos_norm_per_enzyme["WT"] = WT
+    act_pos_norm_per_enzyme_long <- melt(act_pos_norm_per_enzyme)
+    act_pos_norm_per_enzyme["Total_activity unnormalized"] <- rowSums(act_pos_norm[,substrates])
+    act_pos_norm_per_enzyme["Position"] <- pos
+    act_pos_norm_per_enzyme["WT"] <- WT
     if (is.null(combined_act_pos_norm_per_enzyme)){
-      combined_act_pos_norm_per_enzyme = act_pos_norm_per_enzyme
+      combined_act_pos_norm_per_enzyme <- act_pos_norm_per_enzyme
     }
     else{
-      combined_act_pos_norm_per_enzyme = rbind(combined_act_pos_norm_per_enzyme, act_pos_norm_per_enzyme)
+      combined_act_pos_norm_per_enzyme <- rbind(combined_act_pos_norm_per_enzyme, act_pos_norm_per_enzyme)
     }
     
-    title = paste(WT,pos, sep="")
-    title = paste(title, ", Max JSD=", sep="")
-    WT_hist = act_pos_norm_per_enzyme[act_pos_norm_per_enzyme$Residue==WT, substrates]
-    max_JS = 0.0
+    title <- paste(WT,pos, sep="")
+    title <- paste(title, ", Max JSD=", sep="")
+    WT_hist <- act_pos_norm_per_enzyme[act_pos_norm_per_enzyme$Residue==WT, substrates]
+    max_JS <- 0.0
+    top_three_JS <- c(0.0,0.0,0.0)
     RI = ""
+    RIs_top_three <- c ("","","")
     for (r in residues_of_interest){
-        TA_r = act_pos_norm[act_pos_norm_per_enzyme$Residue==r, "Total_activity"]
-        hist = act_pos_norm_per_enzyme[act_pos_norm_per_enzyme$Residue==r, substrates]
-        js = JS_dist(WT_hist,hist)
-        out = c(out, js)
+        TA_r <- act_pos_norm[act_pos_norm_per_enzyme$Residue==r, "Total_activity"]
+        hist <- act_pos_norm_per_enzyme[act_pos_norm_per_enzyme$Residue==r, substrates]
+        js <- JS_dist(WT_hist,hist)
+        out <- c(out, js)
         if (!is.na(TA_r) &TA_r>0.01){
-          BLOSUM_DF = rbind(BLOSUM_DF, c(WT,r,b62[WT,r], js, pos))
+          BLOSUM_DF <- rbind(BLOSUM_DF, c(WT,r,b62[WT,r], js, pos))
           if (js > max_JS){
-            max_JS = js
-            RI = r
+            max_JS <- js
+            RI <- r
+          }
+          if (js > min(top_three_JS)) {
+            # Find the index of the minimum value
+            min_index <- which.min(top_three_JS)
+            # Replace it with js
+            top_three_JS[min_index] <- js
+            RIs_top_three[min_index] <- r
           }
         }
      }
-    out = c(out, max_JS)
-    blo = b62[WT,RI]
-    out = c(out, blo)
-    full_name = paste(WT, pos, sep="")
-    full_name = paste(full_name, RI, sep="")
-    out = c(out, full_name)
-    output_df = rbind(output_df, out)
-    title = paste(title, toString(max_JS), sep="")
-    title = paste(title, ", for residue ", sep="")
-    title = paste(title, RI, sep="")
+    out <- c(out, max_JS, mean(top_three_JS))
+    blo <- b62[WT,RI]
+    out <- c(out, blo)
+    full_name <- paste(WT, pos, sep="")
+    full_name <- paste(full_name, RI, sep="")
+    out <- c(out, full_name)
+    out <- c(out, RIs_top_three)
+    output_df <- rbind(output_df, out)
+    title <- paste(title, toString(max_JS), sep="")
+    title <- paste(title, ", for residue ", sep="")
+    title <- paste(title, RI, sep="")
     act_pos_norm_per_enzyme_long$variable <- factor(act_pos_norm_per_enzyme_long$variable, levels = HA)
-    plot_tit = paste("./Plots/activity_distribution", pos,sep="")
-    plot_tit = paste(plot_tit, ".svg",sep="")
+    plot_tit <- paste("./Plots/activity_distribution", pos,sep="")
+    plot_tit <- paste(plot_tit, ".svg",sep="")
     ggp2 <- ggplot(act_pos_norm_per_enzyme_long, aes(x=Residue, y=value, fill = variable))+geom_col() + scale_x_discrete(limits = residues_of_interest) + ggtitle(title) + theme_bw() + labs(x="Residue", y = "Normalized total activity") + 
   scale_fill_manual(values=HA_colors) +
   theme(panel.grid.major = element_blank(), 
@@ -255,12 +265,18 @@ if a different value makes more sense.
     print(ggp2)
     
   }
-  output_df = subset(output_df, !is.na(Position))
-  BLOSUM_DF = subset(BLOSUM_DF, !is.na(Position))
-  output_df$max_JS = as.numeric(output_df$max_JS)
-  output_df$Entropy = as.numeric(output_df$Entropy)
-  BLOSUM_DF$BLOSUM = as.numeric(BLOSUM_DF$BLOSUM)
-  BLOSUM_DF$JSD = as.numeric(BLOSUM_DF$JSD)
+  output_df <- subset(output_df, !is.na(Position))
+  BLOSUM_DF <- subset(BLOSUM_DF, !is.na(Position))
+  output_df$max_JS <- as.numeric(output_df$max_JS)
+  output_df$Entropy <- as.numeric(output_df$Entropy)
+  output_df$mean_JS_top_three <- as.numeric(output_df$mean_JS_top_three)
+  output_df$top_three <- str_sub(output_df$Full_pos, 1, -2)
+  output_df$top_three <- paste(output_df$top_three, output_df$`Residue 1`)
+  output_df$top_three <- paste(output_df$top_three, output_df$`Residue 2`, sep=",")
+  output_df$top_three <- paste(output_df$top_three, output_df$`Residue 3`, sep=",")
+  
+  BLOSUM_DF$BLOSUM <- as.numeric(BLOSUM_DF$BLOSUM)
+  BLOSUM_DF$JSD <- as.numeric(BLOSUM_DF$JSD)
   write.table(combined_act_pos_norm, file="relative_activity.csv", sep = ",", row.names=FALSE)
   write.table(combined_act_pos_norm_per_enzyme, file="normalized_activity.csv",sep = ",", row.names=FALSE)
   
@@ -310,30 +326,30 @@ between all WT experiments that are from the same Source. I did not compare
 JSD for WTs from different plates.
 
 ```{r Scatter plot, echo=FALSE}
-   sec_shell = c("654", "658", "661", "664", "703", "727", "759")
-   spec_code = c("660", "663", "702", "726", "728", "752", "760", "761")
-   cols = c("Position", "WT", "Entropy", "WT_G", "WT_A", "WT_S", "WT_T",  "WT_V",  "WT_C",  "WT_L",  "WT_I", "WT_M", "WT_F", "WT_Y", "WT_W", "WT_R", "WT_E", "WT_D", "WT_Q", "WT_K", "WT_P", "WT_N", "WT_H", "max_JS", "BLOSUM", "Full_pos", "Shell")
+   sec_shell <- c("654", "658", "661", "664", "703", "727", "759")
+   spec_code <- c("660", "663", "702", "726", "728", "752", "760", "761")
+   cols <- c("Position", "WT", "Entropy", "WT_G", "WT_A", "WT_S", "WT_T",  "WT_V",  "WT_C",  "WT_L",  "WT_I", "WT_M", "WT_F", "WT_Y", "WT_W", "WT_R", "WT_E", "WT_D", "WT_Q", "WT_K", "WT_P", "WT_N", "WT_H", "max_JS", "BLOSUM", "Full_pos", "Shell")
 
-  shell_colors = c("#000000", "#00FFFF", "#808080")
-  output_df = output_df %>%  mutate(Shell = NA)
-  output_df[output_df$Position %in% sec_shell, "Shell"] = "Second shell"
-  output_df[output_df$Position %in% spec_code, "Shell"] = "Specificity code"
+  shell_colors <- c("#000000", "#00FFFF", "#808080")
+  output_df <- output_df %>%  mutate(Shell = NA)
+  output_df[output_df$Position %in% sec_shell, "Shell"] <- "Second shell"
+  output_df[output_df$Position %in% spec_code, "Shell"] <- "Specificity code"
   
-  WT_js_df =data.frame(WT_js)
-  WT_js_df = WT_js_df %>%  mutate(Shell = "WT", Position="WT")
-  WT_95q = quantile(WT_js_df$WT_js,0.95)
-  WT_95q_df =data.frame(WT_95q)
-  WT_95q_df = WT_95q_df %>%  mutate(Shell = 1)
-  add = c(WT_95q, 4)
-  WT_mean = mean(WT_js_df$WT_js)
-  WT_mean_df = data.frame(WT_mean)
+  WT_js_df <- data.frame(WT_js)
+  WT_js_df <- WT_js_df %>%  mutate(Shell = "WT", Position="WT")
+  WT_95q <- quantile(WT_js_df$WT_js,0.95)
+  WT_95q_df <- data.frame(WT_95q)
+  WT_95q_df <- WT_95q_df %>%  mutate(Shell = 1)
+  add <- c(WT_95q, 4)
+  WT_mean <- mean(WT_js_df$WT_js)
+  WT_mean_df <- data.frame(WT_mean)
   
-  WT_95q_df = WT_95q_df %>%  mutate(Position="WT")
-  WT_95q_df = rbind(WT_95q_df, add)
-  WT_95q_df$WT_95q = as.numeric(WT_95q_df$WT_95q)
-  output_df$Entropy = as.numeric(output_df$Entropy)
-  output_df$max_JS = as.numeric(output_df$max_JS)
-  output_df$BLOSUM = as.numeric(output_df$BLOSUM)
+  WT_95q_df <- WT_95q_df %>%  mutate(Position="WT")
+  WT_95q_df <- rbind(WT_95q_df, add)
+  WT_95q_df$WT_95q <- as.numeric(WT_95q_df$WT_95q)
+  output_df$Entropy <- as.numeric(output_df$Entropy)
+  output_df$max_JS <- as.numeric(output_df$max_JS)
+  output_df$BLOSUM <- as.numeric(output_df$BLOSUM)
   
   ggp3 = ggplot(output_df, aes(Entropy, max_JS, color=Shell)) + geom_point() + 
   geom_text(label=output_df$Full_pos, nudge_x = 0.1, nudge_y = 0.05, size=3) + ylim(0.0, NA) +
@@ -350,6 +366,50 @@ JSD for WTs from different plates.
         )
   
   ggsave(file="./Plots/max_JSD_vs_Entropy_small.svg", plot=ggp3, width=2.6, height=1.8)
+  print(ggp3)
+```
+
+```{r Scatter plot top 3 average, echo=FALSE}
+   sec_shell <- c("654", "658", "661", "664", "703", "727", "759")
+   spec_code <- c("660", "663", "702", "726", "728", "752", "760", "761")
+   cols <- c("Position", "WT", "Entropy", "WT_G", "WT_A", "WT_S", "WT_T",  "WT_V",  "WT_C",  "WT_L",  "WT_I", "WT_M", "WT_F", "WT_Y", "WT_W", "WT_R", "WT_E", "WT_D", "WT_Q", "WT_K", "WT_P", "WT_N", "WT_H", "max_JS", "BLOSUM", "Full_pos", "Shell")
+
+  shell_colors <- c("#000000", "#00FFFF", "#808080")
+  output_df <- output_df %>%  mutate(Shell = NA)
+  output_df[output_df$Position %in% sec_shell, "Shell"] <- "Second shell"
+  output_df[output_df$Position %in% spec_code, "Shell"] <- "Specificity code"
+  
+  WT_js_df <- data.frame(WT_js)
+  WT_js_df <- WT_js_df %>%  mutate(Shell = "WT", Position="WT")
+  WT_95q <- quantile(WT_js_df$WT_js,0.95)
+  WT_95q_df <- data.frame(WT_95q)
+  WT_95q_df <- WT_95q_df %>%  mutate(Shell = 1)
+  add <- c(WT_95q, 4)
+  WT_mean <- mean(WT_js_df$WT_js)
+  WT_mean_df <- data.frame(WT_mean)
+  
+  WT_95q_df <- WT_95q_df %>%  mutate(Position="WT")
+  WT_95q_df <- rbind(WT_95q_df, add)
+  WT_95q_df$WT_95q <- as.numeric(WT_95q_df$WT_95q)
+  output_df$Entropy <- as.numeric(output_df$Entropy)
+  output_df$max_JS <- as.numeric(output_df$max_JS)
+  output_df$BLOSUM <- as.numeric(output_df$BLOSUM)
+  
+  ggp3 = ggplot(output_df, aes(Entropy, mean_JS_top_three, color=Shell)) + geom_point() + 
+  geom_text(label=output_df$top_three, nudge_x = 0.1, nudge_y = 0.05, size=3) + ylim(0.0, NA) +
+  theme_bw() + labs(x="Entropy", y="Mean JSD top three residues") + geom_line(data=WT_95q_df, aes(x=Shell, y=WT_95q, colour="WT JSD 95% line", alpha=0.4), size=1, linetype="dashed") + scale_colour_manual(values=shell_colors) +
+  theme(panel.grid.major = element_blank(), 
+        panel.grid.minor = element_blank(),
+        panel.border = element_blank(),
+        legend.position = "none", 
+        axis.line = element_line(colour = "black"),
+        legend.title = element_text(size = 10),
+        legend.text = element_text(size = 5),
+        axis.text.x = element_text(color = "black", size = 9, angle = 0, hjust = 1, vjust = 1, face = "plain"),
+        axis.text.y = element_text(color = "black", size = 9, angle = 0, hjust = 1, vjust = 0.5, face = "plain")   
+        )
+  
+  ggsave(file="./Plots/mean_JSD_vs_Entropy_small.svg", plot=ggp3, width=2.6, height=1.8)
   print(ggp3)
 ```
 
