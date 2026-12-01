@@ -134,7 +134,7 @@ if a different value makes more sense.
     act_pos_norm <- NULL
     for (s in unique(act_pos$Source)){
       act_pos_s <- subset(act_pos, Source==s)
-      if (s == "MIS1" | s == "MIS2" | s == "APPEND"){
+      if (s == "MIS1" | s == "MIS2" | s == "APPENDED"){
         act_pos_WT <- subset(activity, Source==s)
         act_pos_WT <- subset(act_pos_WT, Residue=="WT")
         norm <- mean(rowSums(act_pos_WT[,substrates]))
